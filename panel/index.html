@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Contador de comensales · Panel remoto</title>
+<style>
+:root{--bg:#e9edf4;--surf:#fff;--ink:#14233d;--mut:#5d6c86;--navy:#0f2747;--navy2:#1b3d6d;--gold:#f2b600;--line:#d5dce8;--ok:#1d9a5a;--bad:#c0392b}
+@media (prefers-color-scheme:dark){:root{--bg:#0a1322;--surf:#13213a;--ink:#e8edf6;--mut:#9fb0cb;--line:#2a3b5a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Calibri,"Segoe UI",Roboto,Arial,sans-serif;font-size:16px}
+.wrap{max-width:1100px;margin:0 auto;padding:12px 16px 40px}
+h1{font-size:22px;margin:6px 0}h2{font-size:18px;margin:0 0 10px}h3{font-size:16px;margin:16px 0 8px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.b{padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surf);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.b.p{background:var(--navy);color:#fff;border-color:var(--navy)}.b.g{border-color:var(--ok);color:var(--ok)}.b.r{border-color:var(--bad);color:var(--bad)}.b.on{background:var(--navy);color:#fff}
+.b:disabled{opacity:.5;cursor:default}
+input{border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:var(--surf);color:var(--ink);font:inherit}
+label{font-size:13px;color:var(--mut);display:flex;flex-direction:column;gap:3px}
+.meta{color:var(--mut);font-size:14px}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:0 0 12px}
+.kp div{border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg)}.kp b{display:block;font-size:28px;font-variant-numeric:tabular-nums}.kp span{font-size:13px;color:var(--mut)}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:520px}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line)}th{background:var(--navy);color:#fff;font-weight:600}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}tr.sub td{font-weight:700;background:color-mix(in srgb,var(--navy2) 14%,transparent)}
+tfoot td{font-weight:700;background:color-mix(in srgb,var(--gold) 30%,transparent);border-bottom:0}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;background:var(--ac)}
+.tb{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;margin:0 8px 8px 0;font-size:15px}
+.dot{width:12px;height:12px;border-radius:50%;background:#999}.dot.ok{background:#1d9a5a}.dot.w{background:#f3c330}.dot.m{background:#c0392b}
+.ch{display:flex;align-items:flex-end;gap:6px;overflow-x:auto;padding-bottom:4px;min-height:150px}.cb{display:flex;flex-direction:column;align-items:center;font-size:11px;min-width:26px;color:var(--mut)}.cb b{font-size:11px;color:var(--ink)}.st{display:flex;flex-direction:column-reverse;width:22px}.st i{display:block;width:100%}
+.est{font-weight:700;padding:3px 10px;border-radius:999px;font-size:14px}.est.a{background:#f3c330;color:#3b2c00}.est.c{background:#1d9a5a;color:#fff}
+.hide{display:none}.err{color:var(--bad);font-weight:600}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 18px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:92%;text-align:center;z-index:20}.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+<section id="login" class="card hide">
+ <h1>Panel remoto del contador</h1>
+ <p class="meta">Ingresa una sola vez la dirección del script de Google y la clave. Quedan guardadas solo en este navegador.</p>
+ <div class="bar"><label style="flex:2;min-width:240px">Dirección del script (…/exec)<input id="lu" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label>
+ <label style="min-width:160px">Clave<input id="lk" type="password" autocomplete="off"></label>
+ <button class="b p" id="lo" style="align-self:flex-end">Entrar</button></div>
+ <p class="err" id="le"></p>
+</section>
+
+<section id="main" class="hide">
+ <div class="bar" style="justify-content:space-between"><h1>Contador de comensales · Vista remota</h1><div class="bar"><span class="meta" id="act"></span><button class="b" id="rf">↻ Actualizar</button><button class="b" id="sal">Salir</button></div></div>
+ <div id="tabs"></div>
+
+ <div class="card">
+  <div class="bar">
+   <button class="b" id="p0">Hoy</button><button class="b" id="p1">Ayer</button><button class="b" id="pc">Ciclo actual (21→20)</button><button class="b" id="pa">Ciclo anterior</button>
+   <label>Desde<input type="date" id="fd"></label><label>Hasta<input type="date" id="fh"></label>
+  </div>
+  <p class="meta" id="per" style="margin:10px 0 0"></p>
+ </div>
+
+ <div class="card">
+  <div class="bar" style="justify-content:space-between"><h2 style="margin:0">Consumo del período</h2><span id="est"></span></div>
+  <div class="kp" id="kp" style="margin-top:12px"></div>
+  <div class="tw"><table><thead><tr><th>N°</th><th>Empresa / categoría</th><th class="r">Menú 1</th><th class="r">Menú 2</th><th class="r">Menú 3</th><th class="r">Total platos</th><th class="r">% del total</th></tr></thead><tbody id="rows"></tbody><tfoot id="foot"></tfoot></table></div>
+  <div id="grf"><h3>Platos por día <span class="meta">· <b style="color:#d4141c">■</b> Menú 1 <b style="color:#f5a800">■</b> Menú 2 <b style="color:#1b9a3a">■</b> Menú 3</span></h3><div class="ch" id="ch"></div></div>
+  <h3>Últimos registros</h3><div class="tw"><table><thead><tr><th>Fecha</th><th>Hora</th><th>Empresa / categoría</th><th>Menú</th></tr></thead><tbody id="ult"></tbody></table></div>
+ </div>
+
+ <div class="card">
+  <h2>Descargas</h2>
+  <p class="meta" id="dmeta" style="margin-top:0"></p>
+  <div class="bar">
+   <button class="b g" id="x1">⬇ Excel del día</button><button class="b g" id="p1pdf">⬇ PDF del día (igual al de la tablet)</button>
+   <button class="b g" id="x3">⬇ Excel sin vale del día</button><button class="b g" id="p3pdf">⬇ PDF sin vale del día</button>
+  </div>
+  <div class="bar" style="margin-top:8px">
+   <button class="b g" id="xp">⬇ Excel del período (acumulado)</button><button class="b g" id="pp">⬇ PDF del período</button><button class="b" id="js">⬇ Respaldo .json</button><a class="b hide" id="dr" target="_blank" rel="noopener" style="text-decoration:none">📁 Carpeta de cierres en Drive</a>
+  </div>
+  <p class="meta" id="dm2" style="margin-bottom:0"></p>
+ </div>
+
+ <div class="card">
+  <h2>Órdenes a la tablet del casino</h2>
+  <p class="meta" style="margin-top:0">Requieren la clave de supervisor. La tablet debe estar encendida y con internet; una orden vence a los 10 minutos.</p>
+  <div class="bar"><label>Clave de supervisor<input id="sk" type="password" autocomplete="off"></label>
+   <button class="b r" id="oc">Cerrar jornada</button><button class="b" id="od">Deshacer último registro</button><button class="b" id="or">Reabrir último cierre</button></div>
+  <div class="tw" style="margin-top:10px"><table><thead><tr><th>Hora</th><th>Orden</th><th>Estado</th><th>Resultado</th></tr></thead><tbody id="cm"></tbody></table></div>
+ </div>
+
+ <details class="card"><summary><b>Configurar una tablet con un enlace</b></summary>
+  <p class="meta">Genera un enlace que carga la dirección y la clave en la tablet del casino (evita escribirlas). Contiene la clave: no lo compartas por canales abiertos.</p>
+  <div class="bar"><label>Nombre de la tablet<input id="tn" value="Casino-1"></label><label>Cierre automático (opcional)<input id="ta" type="time"></label><button class="b" id="tl">Crear enlace</button></div>
+  <p class="meta" id="tlo" style="word-break:break-all;user-select:all"></p>
+ </details>
+</section>
+</div>
+<div class="toast" id="toast"></div>
+<script src="../xlsx.full.min.js"></script>
+<script src="../jspdf.umd.min.js"></script>
+<script src="../jspdf.plugin.autotable.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const EMP=[{id:"1",n:"1",nm:"SCP SOTRASER",ac:"#2f6fb5"},{id:"2",n:"2",nm:"S.G. MAPER",ac:"#8a4fd0"},{id:"3",n:"3",nm:"SOTRASER TRANSPORTE",ac:"#f2801f"},{id:"4",n:"4",nm:"SOTRASER LOGÍSTICA",ac:"#17a8b0"},{id:"5",n:"5",nm:"SOTRASER S.A.",ac:"#f0186e"},{id:"6",n:"6",nm:"ANCALI TRANSPORTES",ac:"#4c9a2a"},{id:"V",n:"★",nm:"Visitas",ac:"#b88a00",w:1},{id:"S",n:"$",nm:"SIN VALE · PAGO DIRECTO",ac:"#8a2be2",w:1}];
+const MEN=[{id:1,nm:"MENÚ 1",tc:"#d4141c"},{id:2,nm:"MENÚ 2",tc:"#f5a800"},{id:3,nm:"MENÚ 3",tc:"#1b9a3a"}];
+const COMP=EMP.filter(e=>!e.w),VIS=EMP[6],SV=EMP[7];
+const sum=v=>v.reduce((a,b)=>a+b,0),add=(a,b)=>a.map((x,i)=>x+b[i]),zero=()=>[0,0,0];
+const isoD=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"),hoyISO=()=>isoD(new Date());
+const fmtF=f=>f.split("-").reverse().join("/"),fechaTxt=f=>new Date(f+"T12:00:00").toLocaleDateString("es-CL",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+const kp=(a,b)=>`<div><b>${a}</b><span>${b}</span></div>`;
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),3000)}
+const rd=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+let C=rd("panel_cfg")||{},D=null,DAYS=[],busy=false,timer=0,fd="",fh="";
+/* ---------- conexión ---------- */
+async function post(body){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),40000);try{body.k=C.key;const r=await fetch(C.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body),signal:ac.signal});const j=await r.json();if(!j.ok)throw new Error(j.error||"error");return j}finally{clearTimeout(t)}}
+function ciclo(off){const p=hoyISO().split("-").map(Number),m=p[1]-(p[2]<21?1:0)+off;return[isoD(new Date(p[0],m-1,21)),isoD(new Date(p[0],m,20))]}
+function setRango(a,b){fd=a;fh=b;$("fd").value=a;$("fh").value=b;cargar()}
+$("p0").onclick=()=>setRango(hoyISO(),hoyISO());
+$("p1").onclick=()=>{const d=new Date();d.setDate(d.getDate()-1);setRango(isoD(d),isoD(d))};
+$("pc").onclick=()=>{const c=ciclo(0);setRango(c[0],c[1])};$("pa").onclick=()=>{const c=ciclo(-1);setRango(c[0],c[1])};
+$("fd").onchange=()=>{fd=$("fd").value;cargar()};$("fh").onchange=()=>{fh=$("fh").value;cargar()};
+$("rf").onclick=()=>cargar(true);
+async function cargar(manual){
+ if(busy)return;busy=true;
+ try{D=await post({a:"datos",desde:fd,hasta:fh});armar();$("act").textContent="Actualizado "+new Date().toLocaleTimeString("es-CL",{hour12:false});$("act").className="meta"}
+ catch(e){$("act").textContent="⚠ Sin conexión con la nube ("+((e&&e.message)||e)+")";$("act").className="meta err";if(String(e&&e.message).includes("clave")){salir();$("le").textContent="Clave incorrecta"}}
+ busy=false;clearTimeout(timer);timer=setTimeout(()=>cargar(),(D&&D.cmds.some(c=>c.estado==="pendiente"))?5000:20000)}
+/* ---------- datos ---------- */
+const cn=(t,id,m)=>+((t.cnt&&t.cnt[id]&&t.cnt[id][m])||0);
+function armar(){
+ const M={};D.regs.forEach(r=>{const f=r[0],t=M[f]||(M[f]={f,cnt:{},lg:[],ult:0,closeAt:""});(t.cnt[r[2]]=t.cnt[r[2]]||{})[r[3]]=(t.cnt[r[2]][r[3]]||0)+1;t.lg.push([r[1],r[2],r[3],+r[4]]);t.ult=Math.max(t.ult,+r[4])});
+ D.turnos.forEach(x=>{const t=M[x[0]];if(t&&x[2]>=t.ult)t.closeAt=x[1]});
+ DAYS=Object.keys(M).sort().map(k=>{M[k].lg.sort((a,b)=>a[3]-b[3]);return M[k]});
+ pintar()}
+const vec=(t,id)=>MEN.map(m=>cn(t,id,m.id));
+function agg(ts){const A={};EMP.forEach(e=>A[e.id]=[0,0,0]);ts.forEach(t=>EMP.forEach(e=>MEN.forEach((m,i)=>{A[e.id][i]+=cn(t,e.id,m.id)})));return A}
+const dsum=(A,ids)=>ids.reduce((a,id)=>add(a,A[id]),zero()),allIds=()=>EMP.map(e=>e.id),compIds=()=>COMP.map(e=>e.id);
+function diaRow(t){const v=id=>vec(t,id),c=COMP.reduce((a,e)=>add(a,v(e.id)),zero()),vi=v("V"),sv=v("S"),mt=add(add(c,vi),sv);return{f:t.f,est:t.closeAt?"Cerrado":"Provisorio",c:sum(c),v:sum(vi),s:sum(sv),m:mt,tot:sum(mt)}}
+const perTxt=(a,b)=>a||b?(a?fmtF(a):"inicio")+" al "+(b?fmtF(b):"hoy"):"Todo el historial";
+function pintar(){
+ const A=agg(DAYS),mt=dsum(A,allIds()),sc=dsum(A,compIds()),T=sum(mt),dr=DAYS.map(diaRow),td=v=>v.map(x=>`<td class="r">${x}</td>`).join("");
+ $("per").textContent=perTxt(fd,fh)+" · "+DAYS.length+" día"+(DAYS.length==1?"":"s")+" con registros";
+ $("kp").innerHTML=kp(T,"Total platos")+kp(sum(sc),"Subtotal empresas")+kp(sum(A.V),"Visitas")+kp(sum(A.S),"Sin vale")+MEN.map((m,i)=>kp(mt[i],m.nm)).join("");
+ const row=(a,b,v,cl,ac)=>`<tr class="${cl||""}"${ac?` style="--ac:${ac}"`:""}><td>${a}</td><td>${ac?'<span class="sw"></span>':""}${b}</td>${td(v)}<td class="r"><b>${sum(v)}</b></td><td class="r">${T?(sum(v)*100/T).toFixed(1):"0.0"}%</td></tr>`;
+ $("rows").innerHTML=COMP.map(e=>row(e.n,e.nm,A[e.id],"",e.ac)).join("")+row("","SUBTOTAL EMPRESAS",sc,"sub")+row("★","Visitas",A.V,"",VIS.ac)+row("$","Sin vale",A.S,"",SV.ac);
+ $("foot").innerHTML=`<tr><td colspan="2">TOTAL GENERAL POR TIPO DE MENÚ</td>${td(mt)}<td class="r">${T}</td><td class="r">100%</td></tr>`;
+ const un=DAYS.length===1;$("est").innerHTML=un?(DAYS[0].closeAt?`<span class="est c">Jornada cerrada ${DAYS[0].closeAt}</span>`:`<span class="est a">Jornada abierta</span>`):(DAYS.length?`<span class="est a">${DAYS.filter(d=>d.closeAt).length} de ${DAYS.length} días cerrados</span>`:"");
+ $("grf").classList.toggle("hide",DAYS.length<2);
+ const mx=Math.max(1,...dr.map(d=>d.tot));$("ch").innerHTML=dr.map(d=>`<div class="cb" title="${fmtF(d.f)}: ${d.tot} platos"><b>${d.tot}</b><div class="st">${d.m.map((x,i)=>`<i style="height:${Math.round(x*120/mx)}px;background:${MEN[i].tc}"></i>`).join("")}</div><span>${d.f.slice(8)}</span></div>`).join("");
+ const ul=[];DAYS.forEach(t=>t.lg.forEach(l=>ul.push([t.f,l])));ul.sort((a,b)=>b[1][3]-a[1][3]);
+ $("ult").innerHTML=ul.slice(0,12).map(([f,l])=>{const e=EMP.find(x=>x.id===l[1]),m=MEN.find(x=>x.id===l[2]);return`<tr><td>${fmtF(f)}</td><td>${l[0]}</td><td>${e?e.nm:l[1]}</td><td>${m?m.nm:l[2]}</td></tr>`}).join("")||'<tr><td colspan="4">Sin registros en el período.</td></tr>';
+ const now=D.ahora;$("tabs").innerHTML=D.tablets.map(t=>{const s=Math.max(0,Math.round((now-t.ts)/1000)),c=s<60?"ok":s<300?"w":"m",tx=s<60?"hace "+s+" s":s<3600?"hace "+Math.round(s/60)+" min":"hace "+Math.round(s/3600)+" h";return`<span class="tb"><span class="dot ${c}"></span><b>${t.tab}</b> · última comunicación ${tx} · turno ${t.f?fmtF(t.f):"-"}: ${t.tot} platos${t.pend?" · "+t.pend+" sin enviar":""}</span>`}).join("")||'<span class="meta">Ninguna tablet se ha comunicado todavía.</span>';
+ const dia=diaSel();$("dmeta").textContent="Día para los reportes diarios: "+(dia?fechaTxt(dia.f):"(sin registros)")+" (el último día del período con registros).";
+ $("dm2").textContent=D.carpeta?"Los PDF y Excel que la tablet genera al cerrar quedan guardados en la carpeta de Drive.":"";const dr2=$("dr");if(D.carpeta){dr2.href=D.carpeta;dr2.classList.remove("hide")}
+ $("cm").innerHTML=D.cmds.map(c=>`<tr><td>${new Date(c.creado).toLocaleString("es-CL",{hour12:false})}</td><td>${{cerrar:"Cerrar jornada",deshacer:"Deshacer último",reabrir:"Reabrir cierre"}[c.cmd]||c.cmd}</td><td>${c.estado}</td><td>${c.res||""}</td></tr>`).join("")||'<tr><td colspan="4">Sin órdenes todavía.</td></tr>';
+}
+const diaSel=()=>DAYS.length?DAYS[DAYS.length-1]:null;
+/* ---------- archivos (mismo formato que la tablet) ---------- */
+function bajar(nombre,blob){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nombre;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+const MIME={xlsx:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",pdf:"application/pdf",json:"application/json"};
+async function guardar(nombre,data,tipo){const blob=data instanceof Blob?data:new Blob([data],{type:tipo||MIME[nombre.split(".").pop()]});
+ const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+ if(ios&&navigator.canShare&&navigator.share){try{const f=new File([blob],nombre,{type:blob.type});if(navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e&&e.name==="AbortError")return}}
+ bajar(nombre,blob);toast("Archivo generado ✓ "+nombre)}
+const HEAD=["N°","Empresa / categoría","Menú 1","Menú 2","Menú 3","Total platos"];
+const cols=ws=>{ws["!cols"]=[{wch:30},{wch:30},{wch:12},{wch:12},{wch:12},{wch:14}];return ws};
+function libro(hojas){const wb=XLSX.utils.book_new();hojas.forEach(h=>XLSX.utils.book_append_sheet(wb,cols(XLSX.utils.aoa_to_sheet(h[1])),h[0]));return XLSX.write(wb,{bookType:"xlsx",type:"array"})}
+const tot=t=>sum(allIds().map(id=>sum(vec(t,id))));
+const cierreTxt=t=>fechaTxt(t.f)+(t.closeAt?" · Cierre "+t.closeAt:"");
+function matriz(t){const v=id=>vec(t,id),sc=COMP.reduce((a,e)=>add(a,v(e.id)),zero()),mt=EMP.reduce((a,e)=>add(a,v(e.id)),zero()),r=(a,b,x)=>[a,b].concat(x,[sum(x)]),a=[["Cierre de turno – Casino (almuerzo)"],[cierreTxt(t)],[],HEAD];
+ COMP.forEach(e=>a.push(r(e.n,e.nm,v(e.id))));a.push(r("","SUBTOTAL EMPRESAS",sc),r("★","Visitas",v("V")),r("$","Sin vale",v("S")),[],r("","TOTAL GENERAL POR TIPO DE MENÚ",mt));return a}
+function sinVale(t){const sc=COMP.reduce((a,e)=>add(a,vec(t,e.id)),zero()),sv=vec(t,"S"),vl=add(sc,vec(t,"V")),a=[["Reporte de comensales sin vale"],[fechaTxt(t.f)],[],["Comensales sin vale",sum(sv)],["Vales recibidos (empresas y visitas)",sum(vl)],["Total platos servidos",tot(t)],[],["Tipo de menú","Sin vale","Con vale","Total"]];
+ MEN.forEach((m,i)=>a.push([m.nm,sv[i],vl[i],sv[i]+vl[i]]));a.push(["TOTAL",sum(sv),sum(vl),tot(t)]);return a}
+const svDet=t=>t.lg.filter(l=>l[1]==="S").map(l=>[l[0],(MEN.find(m=>m.id===l[2])||{}).nm]);
+const lista=t=>[["Hora","N°","Empresa / categoría","Menú"]].concat(t.lg.map(l=>{const e=EMP.find(x=>x.id===l[1])||{},m=MEN.find(x=>x.id===l[2])||{};return[l[0],e.n,e.nm,m.nm]}));
+function pdf(t,titulo,head,body,foot,nombre,extra){const D2=new jspdf.jsPDF();D2.setFontSize(16);D2.text(titulo,14,18);D2.setFontSize(10);D2.text(fechaTxt(t.f)+" · Turno almuerzo"+(t.closeAt?" · Cierre "+t.closeAt:""),14,25);
+ let y=32;(extra||[]).forEach(x=>{D2.text(x,14,y);y+=6});D2.autoTable({startY:y+2,head:[head],body,foot:foot?[foot]:undefined,headStyles:{fillColor:[15,39,71]},footStyles:{fillColor:[242,182,0],textColor:[40,30,0]}});return guardar(nombre,D2.output("arraybuffer"))}
+function excelPeriodo(ts,nombre){const A=agg(ts),mt=dsum(A,allIds()),sc=dsum(A,compIds()),dr=ts.map(diaRow),r=(a,b,v)=>[a,b].concat(v,[sum(v)]);
+ const s1=[["Consumo del período – Casino (almuerzo)"],["Período: "+perTxt(fd,fh)],["Días con registro: "+ts.length+(ts.some(t=>!t.closeAt)?" (incluye turnos sin cerrar)":"")],[],HEAD];
+ COMP.forEach(e=>s1.push(r(e.n,e.nm,A[e.id])));s1.push(r("","SUBTOTAL EMPRESAS",sc),r("★","Visitas",A.V),r("$","Sin vale",A.S),[],r("","TOTAL GENERAL POR TIPO DE MENÚ",mt));
+ const s2=[["Fecha","Estado","Platos empresas","Visitas","Sin vale","Menú 1","Menú 2","Menú 3","Total"]].concat(dr.map(d=>[fmtF(d.f),d.est,d.c,d.v,d.s].concat(d.m,[d.tot])));
+ s2.push(["TOTAL",""].concat(dr.reduce((a,d)=>a.map((x,i)=>x+[d.c,d.v,d.s,d.m[0],d.m[1],d.m[2],d.tot][i]),[0,0,0,0,0,0,0])));
+ const s3=[["Fecha"].concat(EMP.map(e=>e.nm),["Total"])].concat(ts.map(t=>[fmtF(t.f)].concat(EMP.map(e=>sum(vec(t,e.id))),[diaRow(t).tot])));
+ const s4=[["Fecha","Menú 1","Menú 2","Menú 3","Total sin vale"]].concat(ts.map(t=>{const v=vec(t,"S");return[fmtF(t.f)].concat(v,[sum(v)])}));s4.push(["TOTAL"].concat(A.S,[sum(A.S)]));
+ const s5=[["Fecha","Hora","N°","Empresa / categoría","Menú"]];ts.forEach(t=>t.lg.forEach(l=>{const e=EMP.find(x=>x.id===l[1]),m=MEN.find(x=>x.id===l[2]);if(e&&m)s5.push([fmtF(t.f),l[0],e.n,e.nm,m.nm])}));
+ return guardar(nombre,libro([["Resumen período",s1],["Por día",s2],["Empresa por día",s3],["Sin vale por día",s4],["Detalle registros",s5]]))}
+function pdfPeriodo(ts){const A=agg(ts),mt=dsum(A,allIds()),sc=dsum(A,compIds()),r=(a,b,v)=>[a,b].concat(v,[sum(v)]),dr=ts.map(diaRow),D2=new jspdf.jsPDF();
+ D2.setFontSize(16);D2.text("Informe de consumos – Casino",14,18);D2.setFontSize(10);D2.text("Período: "+perTxt(fd,fh)+" · "+ts.length+" días con registro",14,25);
+ D2.autoTable({startY:30,head:[HEAD],body:COMP.map(e=>r(e.n,e.nm,A[e.id])).concat([r("","SUBTOTAL EMPRESAS",sc),r("","Visitas",A.V),r("","Sin vale",A.S)]),foot:[r("","TOTAL POR TIPO DE MENÚ",mt)],headStyles:{fillColor:[15,39,71]},footStyles:{fillColor:[242,182,0],textColor:[40,30,0]}});
+ D2.autoTable({startY:D2.lastAutoTable.finalY+10,head:[["Fecha","Estado","Empresas","Visitas","Sin vale","Menú 1","Menú 2","Menú 3","Total"]],body:dr.map(d=>[fmtF(d.f),d.est,d.c,d.v,d.s].concat(d.m,[d.tot])),headStyles:{fillColor:[15,39,71]},styles:{fontSize:8}});
+ return guardar("informe-consumos-periodo.pdf",D2.output("arraybuffer"))}
+const need=(f,dia)=>async()=>{try{if(typeof XLSX==="undefined"||!window.jspdf){toast("No se cargaron las librerías de Excel/PDF (carpeta superior)");return}
+ if(!D||!DAYS.length){toast("No hay registros en el período");return}const t=dia?diaSel():null;await f(t)}catch(e){toast("No se pudo generar el archivo: "+((e&&e.message)||e))}};
+$("x1").onclick=need(t=>guardar("cierre-turno-casino-"+t.f+".xlsx",libro([["Cierre por empresa",matriz(t)],["Sin vale",sinVale(t).concat([[],["Hora","Menú"]],svDet(t))],["Detalle de registros",lista(t)]])),1);
+$("p1pdf").onclick=need(t=>{const m=matriz(t),mt=EMP.reduce((a,e)=>add(a,vec(t,e.id)),zero());return pdf(t,"Cierre de turno – Casino",HEAD,m.slice(4,m.length-2).filter(r=>r.length).map(r=>r.map(x=>x==="★"||x==="$"?"":x)),m[m.length-1],"cierre-turno-casino-"+t.f+".pdf",["Total platos servidos: "+tot(t)+"  |  Menú 1: "+mt[0]+"  Menú 2: "+mt[1]+"  Menú 3: "+mt[2]])},1);
+$("x3").onclick=need(t=>guardar("reporte-sin-vale-"+t.f+".xlsx",libro([["Sin vale",sinVale(t).concat([[],["Hora","Menú"]],svDet(t))]])),1);
+$("p3pdf").onclick=need(t=>{const s=sinVale(t),sv=vec(t,"S");return pdf(t,"Reporte de comensales sin vale",["Tipo de menú","Sin vale","Con vale","Total"],s.slice(8,8+MEN.length),s[s.length-1],"reporte-sin-vale-"+t.f+".pdf",["Comensales sin vale: "+sum(sv)+"  |  Vales recibidos: "+s[4][1]+"  |  Total platos: "+tot(t)])},1);
+$("xp").onclick=need(()=>excelPeriodo(DAYS,"consumos-periodo"+(fd?"-"+fd:"")+(fh?"-al-"+fh:"")+".xlsx"));
+$("pp").onclick=need(()=>pdfPeriodo(DAYS));
+$("js").onclick=()=>{if(!D){return}guardar("respaldo-nube-"+(fd||"inicio")+"-al-"+(fh||"hoy")+".json",JSON.stringify({version:1,exportado:new Date().toISOString(),desde:fd,hasta:fh,registros:D.regs,cierres:D.turnos},null,1),"application/json")};
+/* ---------- órdenes ---------- */
+const NOM={cerrar:"Cerrar jornada",deshacer:"Deshacer último registro",reabrir:"Reabrir último cierre"};
+function orden(btn,cmd,aviso){let on=0,t=0;const txt=btn.textContent;btn.onclick=async()=>{
+ if(!$("sk").value){toast("Escribe la clave de supervisor");return}
+ if(!on){on=1;btn.textContent="Confirmar: "+NOM[cmd];t=setTimeout(()=>{on=0;btn.textContent=txt},5000);return}
+ clearTimeout(t);on=0;btn.textContent=txt;
+ try{const r=await post({a:"cmd",s:$("sk").value,c:cmd,por:"panel"});toast(r.repetida?"Ya había una orden igual pendiente":"Orden enviada. "+aviso);clearTimeout(timer);cargar()}catch(e){toast("⚠ "+((e&&e.message)||e))}}}
+orden($("oc"),"cerrar","La tablet mostrará un aviso 8 segundos y cerrará.");orden($("od"),"deshacer","Se quitará el último registro.");orden($("or"),"reabrir","Solo si el cierre fue hace menos de 30 minutos.");
+$("tl").onclick=()=>{const o={u:C.url,k:C.key,t:$("tn").value||"Casino-1",a:$("ta").value||""};$("tlo").textContent=new URL("../index.html",location.href).href+"#cfg="+btoa(unescape(encodeURIComponent(JSON.stringify(o))))};
+/* ---------- entrada / salida ---------- */
+function mostrar(){const ok=C.url&&C.key;$("login").classList.toggle("hide",!!ok);$("main").classList.toggle("hide",!ok);if(!ok)$("lu").value=C.url||""}
+function salir(){clearTimeout(timer);C={};localStorage.removeItem("panel_cfg");mostrar()}
+$("sal").onclick=salir;
+$("lo").onclick=async()=>{const u=$("lu").value.trim(),k=$("lk").value.trim();$("le").textContent="";
+ if(!/^https:\/\/script\.google\.com\//.test(u)||!k){$("le").textContent="Revisa la dirección (https://script.google.com/…/exec) y la clave";return}
+ C={url:u,key:k};try{await post({a:"ping"});localStorage.setItem("panel_cfg",JSON.stringify(C));mostrar();setRango(hoyISO(),hoyISO())}catch(e){C={};$("le").textContent="No se pudo entrar: "+((e&&e.message)||e)}};
+mostrar();if(C.url&&C.key)setRango(hoyISO(),hoyISO());
+</script>
+</body>
+</html>
