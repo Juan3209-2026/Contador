@@ -104,6 +104,22 @@ body.k .log{max-height:48px}
 .ov input{display:block;width:100%;margin-top:4px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--surf);color:var(--ink);font:inherit;font-size:16px}
 .ov.hide{display:none}
 #ban{position:fixed;left:0;right:0;top:0;z-index:80;background:#b3261e;color:#fff;text-align:center;padding:16px;font-size:clamp(18px,3vw,28px);font-weight:700}
+.co.sel,.mn.sel{outline:none}
+.co.sel{transform:scale(1.035);z-index:2;border-color:var(--ac);box-shadow:0 0 0 3px #fff,0 0 0 9px var(--ac),0 14px 28px rgba(0,0,0,.26)}
+.co.sel::after,.mn.sel::after{content:"✓";position:absolute;top:6px;right:8px;width:clamp(26px,4.6vh,42px);height:clamp(26px,4.6vh,42px);border-radius:50%;background:var(--ac);color:#fff;font-weight:900;font-size:clamp(16px,3vh,28px);display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.3);animation:pop .22s ease-out}
+.mn.sel{border-color:var(--tc);transform:scale(1.02);z-index:2;box-shadow:0 0 0 3px #fff,0 0 0 9px var(--tc),0 14px 28px rgba(0,0,0,.26)}
+.mn.sel::after{left:8px;right:auto;background:var(--tc);color:#fff}
+.co.sel::after{top:8px;right:10px}
+#v1.hc .co:not(.sel),#v1.hm .mn:not(.sel){opacity:.4;filter:saturate(.6)}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+.chips{display:inline-flex;gap:10px;align-items:center;flex-wrap:wrap;vertical-align:middle}
+.hint .chip{font-size:clamp(13px,2.3vh,19px);font-weight:800;padding:3px 14px;border-radius:999px;border:2px dashed var(--line);color:var(--mut);background:transparent;transition:all .15s}
+.hint .chip.on{border:2px solid var(--cc);background:var(--cc);color:#fff}.hint .chip.on::before{content:"✓ "}
+.co.ok,.co.warn{background:color-mix(in srgb,var(--ac) 20%,#fff);color:var(--ink);transform:scale(1.035);z-index:2;border-color:var(--ac);box-shadow:0 0 0 3px #fff,0 0 0 9px var(--ac),0 14px 28px rgba(0,0,0,.26)}
+.co.ok .n .dl,.co.warn .n .dl{color:#1d9a5a}
+.mn.flash{background:color-mix(in srgb,var(--tc) 18%,#fff);border-color:var(--tc);transform:scale(1.02);z-index:2;box-shadow:0 0 0 3px #fff,0 0 0 9px var(--tc),0 14px 28px rgba(0,0,0,.26)}
+.hint .chip.fin{border-color:var(--cc);background:color-mix(in srgb,var(--cc) 18%,#fff);color:var(--ink)}
+.co{border-top-width:12px}
 </style>
 </head>
 <body>
@@ -121,7 +137,7 @@ body.k .log{max-height:48px}
 <div><small>Hora del turno</small><span class="clock" id="clock">--:--:--</span></div>
 <div class="total"><small>Total platos servidos</small><b id="tot">0</b></div>
 </div>
-<p class="hint">Toca el número de tu empresa al entregar el vale<span id="pmsg">Luego elige tu menú</span></p>
+<p class="hint">Toca el número de tu empresa al entregar el vale<span id="pmsg" class="chips"></span></p>
 <div class="grid" id="grid"></div>
 <div class="menus" id="menus"></div>
 <div class="two">
@@ -204,7 +220,7 @@ function hoyISO(){const d=new Date();return d.getFullYear()+"-"+String(d.getMont
 function init(){cnt={};EMP.forEach(e=>{cnt[e.id]={1:0,2:0,3:0}});log=[];pc=pm=null;closeAt="";turnoF=hoyISO();sid=nid()}
 const ser=()=>({f:turnoF,sid,closeAt,cnt,log:log.map(l=>({t:l.t,e:l.e.id,m:l.m.id,i:l.i}))});
 function hidr(o){cnt={};EMP.forEach(e=>{cnt[e.id]={};MEN.forEach(m=>{cnt[e.id][m.id]=+((o.cnt&&o.cnt[e.id]&&o.cnt[e.id][m.id])||0)})});log=(o.log||[]).map(l=>({t:l.t,i:l.i,e:EMP.find(x=>x.id===l.e),m:MEN.find(x=>x.id===l.m)})).filter(l=>l.e&&l.m);turnoF=o.f||hoyISO();sid=o.sid||nid();closeAt=o.closeAt||"";pc=pm=null}
-function est(t){if(t)estT=t;$("est").textContent=estT+" · v6 · "+(navigator.onLine?"● En línea":"● Sin conexión")+nubeTxt()+(turnoF!==hoyISO()&&TOT()?" · ⚠ Turno de otra fecha: ciérralo e inicia uno nuevo":"")}
+function est(t){if(t)estT=t;$("est").textContent=estT+" · v7 · "+(navigator.onLine?"● En línea":"● Sin conexión")+nubeTxt()+(turnoF!==hoyISO()&&TOT()?" · ⚠ Turno de otra fecha: ciérralo e inicia uno nuevo":"")}
 function save(){try{localStorage.setItem("contador_v1",JSON.stringify(ser()));est("Guardado en la tablet ✓ "+hora())}catch(e){est("⚠ No se pudo guardar en la tablet")}}
 function hser(){const c=ser();return{f:c.f,sid:c.sid,closeAt:c.closeAt,cnt:c.cnt,lg:c.log.map(l=>l.t+"|"+l.e+"|"+l.m)}}
 function histAll(){try{return JSON.parse(localStorage.getItem("contador_hist")||"[]")}catch(e){return[]}}
@@ -233,18 +249,22 @@ function pend(){
  document.querySelectorAll(".co").forEach(b=>b.classList.toggle("sel",b.dataset.id===pc));
  document.querySelectorAll(".mn").forEach(b=>b.classList.toggle("sel",+b.dataset.id===pm));
  const e=EMP.find(x=>x.id===pc);
- $("pmsg").textContent=pc&&!pm?"Seleccionado: "+e.nm+" · ahora elige el menú":(pm&&!pc?"MENÚ "+pm+" seleccionado · ahora elige la empresa":"Luego elige tu menú");
+ $("v1").classList.toggle("hc",!!pc);$("v1").classList.toggle("hm",!!pm);chips();
  if(pc||pm)pt=setTimeout(()=>{pc=pm=null;pend()},10000);
 }
 function commit(){
  const e=EMP.find(x=>x.id===pc),m=MEN.find(x=>x.id===pm);
  const rec={t:hora(),e,m,i:nid()};cnt[e.id][m.id]++;log.push(rec);enqueue({k:"r",id:rec.i,f:turnoF,t:rec.t,e:e.id,m:m.id});
  const cb=$("co"+e.id),mb=$("mn"+m.id);cb.classList.add(e.w?"warn":"ok");mb.classList.add("flash");
- setTimeout(()=>{cb.classList.remove("ok","warn");mb.classList.remove("flash")},800);
+ setTimeout(()=>{cb.classList.remove("ok","warn");mb.classList.remove("flash")},1100);
  pc=pm=null;pend();upd();
 }
-$("grid").onclick=ev=>{const b=ev.target.closest(".co");if(!b)return;pc=pc===b.dataset.id?null:b.dataset.id;if(pc&&pm)commit();else pend()};
-$("menus").onclick=ev=>{const b=ev.target.closest(".mn");if(!b)return;pm=pm===+b.dataset.id?null:+b.dataset.id;if(pc&&pm)commit();else pend()};
+let bloq=0,CONF=650;
+function chips(fin,fc){const e=EMP.find(x=>x.id===pc),m=MEN.find(x=>x.id===pm);
+ $("pmsg").innerHTML=fin?`<span class="chip fin" style="--cc:${fc}">✓ Registrado: ${fin}</span>`:`<span class="chip ${e?"on":""}" style="--cc:${e?e.ac:"#999"}">${e?e.nm:"1 · Empresa"}</span><span class="chip ${m?"on":""}" style="--cc:${m?m.tc:"#999"}">${m?m.nm:"2 · Menú"}</span>`}
+function listo(){if(pc&&pm){bloq=1;pend();setTimeout(()=>{if(!pc||!pm){bloq=0;pend();return}const e=EMP.find(x=>x.id===pc),m=MEN.find(x=>x.id===pm),tx=e.nm+" · "+m.nm;commit();bloq=0;chips(tx,e.ac);setTimeout(()=>{if(!pc&&!pm)chips()},1400)},CONF)}else pend()}
+$("grid").onclick=ev=>{if(bloq)return;const b=ev.target.closest(".co");if(!b)return;pc=pc===b.dataset.id?null:b.dataset.id;listo()};
+$("menus").onclick=ev=>{if(bloq)return;const b=ev.target.closest(".mn");if(!b)return;pm=pm===+b.dataset.id?null:+b.dataset.id;listo()};
 function deshacer(){const l=log.pop();if(!l)return null;cnt[l.e.id][l.m.id]--;if(l.i)enqueue({k:"u",ref:l.i,f:turnoF});upd();return l.e.nm+" · "+l.m.nm}
 $("undo").onclick=()=>{const r=deshacer();msg(r?"Se deshizo: "+r:"No hay registros para deshacer")};
 $("close").onclick=()=>{
@@ -381,7 +401,7 @@ function setCiclo(off){const c=ciclo(off);HF=c[0];HT=c[1];$("hf").value=HF;$("ht
 $("hc").onclick=()=>setCiclo(0);$("hcp").onclick=()=>setCiclo(-1);
 $("xlsm").onclick=()=>{const c=ciclo(0,turnoF);return excelPeriodo(c[0],c[1],"consumos-ciclo-"+c[0]+"-al-"+c[1]+".xlsx")};
 ["xls4","pdf4","xlsm"].forEach(id=>{const f=$(id).onclick;$(id).onclick=async()=>{try{if(!await asegurar())return;await f()}catch(e){toast("No se pudo generar el archivo: "+((e&&e.message)||e))}}});
-async function diag(){const L=["Versión v6"],ok=x=>x?"ok":"NO cargada";L.push("Excel (XLSX): "+ok(typeof XLSX!=="undefined"));L.push("PDF (jsPDF): "+ok(!!window.jspdf));L.push("PDF tablas: "+ok(!!(window.jspdf&&window.jspdf.jsPDF&&window.jspdf.jsPDF.API&&window.jspdf.jsPDF.API.autoTable)));
+async function diag(){const L=["Versión v7"],ok=x=>x?"ok":"NO cargada";L.push("Excel (XLSX): "+ok(typeof XLSX!=="undefined"));L.push("PDF (jsPDF): "+ok(!!window.jspdf));L.push("PDF tablas: "+ok(!!(window.jspdf&&window.jspdf.jsPDF&&window.jspdf.jsPDF.API&&window.jspdf.jsPDF.API.autoTable)));
  let sw="no disponible";try{const g=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();sw=g&&g.active?"activo":"no activo"}catch(e){}L.push("Funcionamiento sin internet (service worker): "+sw);
  let pe="?";try{if(navigator.storage&&navigator.storage.persisted)pe=(await navigator.storage.persisted())?"sí":"no"}catch(e){}L.push("Almacenamiento protegido: "+pe);L.push("Turnos guardados en historial: "+histAll().length);L.push("Dispositivo: "+(esIOS?"iPad/iPhone":/Android/.test(navigator.userAgent)?"Android":"Computador"));
  $("supm").innerHTML=L.join("<br>");rst()}
@@ -404,13 +424,13 @@ const Q=()=>rd("contador_q",[]);
 let syncing=false,lastOk=0,lastErr="",syncT=0,enCurso={};
 function nubeTxt(){const C=cfg();if(!C.url)return"";const n=Q().length;if(lastErr&&Date.now()-lastOk>45000)return" · ☁ sin conexión"+(n?" ("+n+" pendientes)":"");return n?" · ☁ "+n+" pendientes":(lastOk?" · ☁ sincronizado":" · ☁ conectando…")}
 function enqueue(ev){if(!cfg().url)return;const q=Q();ev.id=ev.id||nid();q.push(ev);if(!wr("contador_q",q))lastErr="almacenamiento lleno";clearTimeout(syncT);syncT=setTimeout(sync,1500);est()}
-async function post(C,body,ms){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),ms||25000);try{body.k=C.key;const r=await fetch(C.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body),signal:ac.signal});const j=await r.json();if(!j.ok)throw new Error(j.error||"error");return j}finally{clearTimeout(t)}}
+async function post(C,body,ms){let t;const lim=new Promise((_,ko)=>{t=setTimeout(()=>ko(new Error("tiempo de espera agotado")),ms||25000)});try{body.k=C.key;const j=await Promise.race([fetch(C.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)}).then(r=>r.json()),lim]);if(!j.ok)throw new Error(j.error||"error");return j}finally{clearTimeout(t)}}
 async function sync(){
  const C=cfg();if(!C.url||!C.key||syncing||!navigator.onLine)return false;syncing=true;let ok=false;
  try{
   const q=Q(),ev=[];let n=0;for(const e of q){const l=JSON.stringify(e).length;if(ev.length&&n+l>350000)break;ev.push(e);n+=l;if(ev.length>=60)break}
   const acks=rd("contador_acks",[]);
-  const j=await post(C,{a:"sync",tab:C.tab||"Casino-1",f:turnoF,tot:TOT(),pend:q.length-ev.length,v:"v6",ev,acks});
+  const j=await post(C,{a:"sync",tab:C.tab||"Casino-1",f:turnoF,tot:TOT(),pend:q.length-ev.length,v:"v7",ev,acks});
   const ids=new Set(j.acked||[]);wr("contador_q",Q().filter(e=>!ids.has(e.id)));
   const sent=new Set(acks.map(a=>a.c));wr("contador_acks",rd("contador_acks",[]).filter(a=>!sent.has(a.c)));
   lastOk=Date.now();lastErr="";ok=true;
